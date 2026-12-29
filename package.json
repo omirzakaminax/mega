@@ -1,0 +1,7 @@
+{
+  "name": "mega-milky-way",
+  "private": true,
+  "engines": {
+    "node": "26.x"
+  }
+}
