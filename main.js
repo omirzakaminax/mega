@@ -1,8 +1,8 @@
 const $ = (q) => document.querySelector(q);
 const slides = [
-  ["fashion", "Стиль<br>города", "Смотреть магазины", "Мода"],
-  ["food", "Время<br>для десерта", "Выбрать кафе", "Еда"],
-  ["film", "Вечер<br>в кино", "Выбрать досуг", "Досуг"],
+  ["fashion", "Стиль\nгорода", "Смотреть магазины", "Мода"],
+  ["food", "Время\nдля десерта", "Выбрать кафе", "Еда"],
+  ["film", "Вечер\nв кино", "Выбрать досуг", "Досуг"],
 ];
 let current = 0,
   group = "Все",
@@ -12,19 +12,28 @@ const day = new Date().getDay();
 $("#hours").textContent =
   "◷  " +
   (day === 0 ? "11:00–21:00" : day === 6 ? "10:00–23:00" : "10:00–22:00");
+function element(tag, text = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+function photo(file) {
+  const image = document.createElement("img");
+  image.alt = "";
+  image.src = file;
+  return image;
+}
+
 function show(i) {
   current = (i + slides.length) % slides.length;
   const [image, title, label, category] = slides[current];
-  $("#copy").innerHTML =
-    '<img src="' +
-    image +
-    '.webp" alt=""><div><b>MEGA MILKY WAY</b><h1>' +
-    title +
-    '</h1><a href="#stores" data-group="' +
-    category +
-    '">' +
-    label +
-    "　↗</a></div>";
+  const copy = element("div");
+  const link = element("a", label + "　↗");
+  link.href = "#stores";
+  link.dataset.group = category;
+  copy.append(element("b", "MEGA MILKY WAY"), element("h1", title), link);
+  $("#copy").replaceChildren(photo(image + ".webp"), copy);
   $("#count").textContent = "0" + (current + 1) + "　/　03";
 }
 show(0);
@@ -35,18 +44,13 @@ document
   );
 const categories = ["Все", ...new Set(places.map((p) => p[1]))];
 function render() {
-  $("#filters").innerHTML = categories
-    .map(
-      (c) =>
-        '<button data-group="' +
-        c +
-        '" aria-pressed="' +
-        (group === c) +
-        '">' +
-        c +
-        "</button>",
-    )
-    .join("");
+  const filters = categories.map(category => {
+    const button = element("button", category);
+    button.dataset.group = category;
+    button.setAttribute("aria-pressed", String(category === group));
+    return button;
+  });
+  $("#filters").replaceChildren(...filters);
   const matches = places.filter(
     ([name, type]) =>
       (group === "Все" || group === type) &&
@@ -55,11 +59,16 @@ function render() {
   $("#grid").replaceChildren();
   matches.slice(0, limit).forEach(([name, type, img, description]) => {
     const card = document.createElement("button");
-    const photo = '<img loading="lazy" src="' + img + '.jpg" alt="">';
-    card.innerHTML = photo + "<strong>" + name + " ↗</strong>" + type;
+    const thumbnail = photo(img + ".jpg");
+    thumbnail.loading = "lazy";
+    card.append(thumbnail, element("strong", name + " ↗"), type);
     card.onclick = () => {
-      $("article").innerHTML =
-        photo + "<h2>" + name + "</h2>" + type + "<p>" + description + "</p>";
+      $("article").replaceChildren(
+        photo(img + ".jpg"),
+        element("h2", name),
+        type,
+        element("p", description)
+      );
       $("dialog").showModal();
     };
     $("#grid").append(card);
