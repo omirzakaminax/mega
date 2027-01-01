@@ -1,0 +1,22 @@
+node_modules/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.vercel/
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+id_rsa*
+id_ed25519*
+id_ecdsa*
+credentials*.json
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+secrets/
